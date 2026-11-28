@@ -18,6 +18,7 @@ describe('форматирование', () => {
 
   it('неверная дата даёт тире', () => {
     expect(formatDateTime('не дата')).toBe('—');
+    expect(formatDateTime('2026-03-05T09:07:00', { year: true })).toBe('05.03.2026, 09:07');
   });
 });
 

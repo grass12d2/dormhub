@@ -63,6 +63,11 @@ export function createChatRoutes(
         res.json({ status: 'success', data: await service.search(me(req), q) });
     });
 
+    /** POST /api/chats/direct/admin — открыть (или создать) личный чат с администрацией */
+    router.post('/direct/admin', async (req, res) => {
+        res.json({ status: 'success', data: { id: await service.openAdmin(me(req)) } });
+    });
+
     router.post('/direct', async (req, res) => {
         const input = parseWithSchema(openDirectSchema, req.body);
         res.json({ status: 'success', data: { id: await service.openDirect(me(req), input.userId) } });

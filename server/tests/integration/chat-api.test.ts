@@ -197,6 +197,17 @@ describe('правка сообщений', () => {
         expect((await messages(x.token, floor.id)).find((m) => m.id === id)!.body).toBe('Итог');
     });
 
+    it('чат с администрацией: личный чат с администратором, повторно — тот же', async () => {
+        const b = await createBuilding(pool, 10);
+        const x = await resident(b, 4, '402');
+        const opened = await call(app, 'post', '/api/chats/direct/admin', { token: x.token });
+        expect(opened.status).toBe(200);
+        const id = opened.body.data.id as number;
+        // В общей тестовой базе администраторов может быть несколько: проверяем роль, а не конкретного
+        expect((await chats(x.token)).find((c) => c.id === id)).toMatchObject({ kind: 'direct', otherRole: 'admin' });
+        expect((await call(app, 'post', '/api/chats/direct/admin', { token: x.token })).body.data.id).toBe(id);
+    });
+
     it('администратор не меняет чужие сообщения в личном чате', async () => {
         const b = await createBuilding(pool, 10);
         const x = await resident(b, 4, '401');

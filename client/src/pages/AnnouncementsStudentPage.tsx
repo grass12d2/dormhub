@@ -127,7 +127,7 @@ export default function AnnouncementsStudentPage() {
                             <AnnouncementBody item={a} />
                             <FileList announcementId={a.id} files={a.files} />
                             <div className="flex items-center justify-between gap-2">
-                                <span className="tabular text-xs text-muted">{formatDateTime(a.createdAt)}</span>
+                                <span className="tabular text-xs text-muted">{formatDateTime(a.createdAt, { year: true })}</span>
                                 {isRead(a) ? null : (
                                     <Button variant="secondary" size="sm" onClick={() => void markRead(a.id)}>
                                         Прочитано

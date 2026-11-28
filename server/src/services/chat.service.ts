@@ -593,6 +593,17 @@ export class ChatService {
         return Number(result.rows[0].id);
     }
 
+    /** Личный чат с администрацией: с первым созданным активным администратором */
+    async openAdmin(viewer: Viewer): Promise<number> {
+        const result = await this.pool.query<{ id: string }>(
+            `SELECT id FROM users WHERE role = 'admin' AND is_active AND id <> $1 ORDER BY created_at, id LIMIT 1`,
+            [viewer.id]
+        );
+        const adminId = result.rows[0]?.id;
+        if (!adminId) throw new NotFoundError('Администратор не найден');
+        return this.openDirect(viewer, adminId);
+    }
+
     /** Аватар пользователя для показа в чате; null, если не задан или пользователь не активен */
     async avatarOf(userId: string): Promise<{ contentType: string; data: Buffer } | null> {
         const result = await this.pool.query<{ content_type: string; data: Buffer }>(

@@ -115,6 +115,9 @@ export const searchPeople = async (q: string) =>
 export const openDirectChat = async (userId: string) =>
     (await api.post<{ id: number }>('/chats/direct', { userId })).data.id;
 
+/** Личный чат с администрацией (создаётся при первом обращении) */
+export const openAdminChat = async () => (await api.post<{ id: number }>('/chats/direct/admin')).data.id;
+
 export const getChatProfile = async (userId: string) =>
     (await api.get<ChatProfile>(`/chats/users/${userId}/profile`)).data;
 

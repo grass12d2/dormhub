@@ -12,7 +12,7 @@ import { MessageMenu, REACTION_EMOJI } from './MessageMenu';
 const EMOJI_SIZE: Record<number, string> = { 1: 'text-6xl', 2: 'text-5xl', 3: 'text-4xl', 4: 'text-3xl', 5: 'text-3xl' };
 
 const TEXT_CLASS =
-  'chat-content chat-text min-w-0 text-[0.9375rem] leading-snug break-words [&_*]:!leading-snug [&_p]:!my-0 [&_p]:!text-[0.9375rem]';
+  'chat-content chat-text min-w-0 text-sm leading-snug break-words [&_*]:!leading-snug [&_p]:!my-0 [&_p]:!text-sm [&_.rich]:!text-sm';
 
 interface Props {
   message: ChatMessage;

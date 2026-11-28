@@ -12,14 +12,21 @@ const DATE_TIME = new Intl.DateTimeFormat('ru-RU', {
   hour: '2-digit',
   minute: '2-digit',
 });
+const DATE_TIME_YEAR = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 export const formatNumber = (value: number): string => NUMBER.format(value);
 export const formatMoney = (value: number): string => MONEY.format(value);
 
-/** Дата и время из строки ISO; неверное значение даёт «—» */
-export function formatDateTime(value: string): string {
+/** Дата и время из строки ISO (с годом при year: true); неверное значение даёт «—» */
+export function formatDateTime(value: string, { year = false }: { year?: boolean } = {}): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : DATE_TIME.format(date);
+  return Number.isNaN(date.getTime()) ? '—' : (year ? DATE_TIME_YEAR : DATE_TIME).format(date);
 }
 
 /** Доля в процентах, округлённая до целого; при нулевом знаменателе 0 */

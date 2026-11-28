@@ -17,6 +17,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { getProfile } from '../api/account';
 import { listAnnouncements } from '../api/announcements';
+import { openAdminChat } from '../api/chat';
 import { CONTRACT_STATUS_LABELS, type Contract } from '../api/contracts';
 import { getMyResidence, listMyContracts, listMyInvoices } from '../api/my';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -146,7 +147,17 @@ export default function StudentDashboard() {
   const daysLeft = contract?.status === 'active' ? daysUntil(contract.endDate, now) : null;
 
   const actions: Array<{ label: string; icon: LucideIcon; onClick: () => void }> = [
-    { label: 'Написать администрации', icon: MessageCircle, onClick: () => navigate('/chat') },
+    {
+      label: 'Написать администрации',
+      icon: MessageCircle,
+      // Сразу открывается личный чат с администратором; если не вышло — просто список бесед
+      onClick: () => {
+        openAdminChat().then(
+          (id) => navigate(`/chat/${id}`),
+          () => navigate('/chat')
+        );
+      },
+    },
     { label: 'Сообщить о поломке', icon: Wrench, onClick: () => navigate('/rules#repair') },
     { label: 'Правила и памятки', icon: BookOpen, onClick: () => navigate('/rules') },
   ];

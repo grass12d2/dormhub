@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { getUnreadCount, listAnnouncements, type Announcement } from '../../api/announcements';
 import { useAuth } from '../../auth/AuthProvider';
 import { readNotifyPrefs, readSeenIds, writeSeenIds } from '../../lib/notifyPrefs';
-import { ANNOUNCEMENTS_EVENT } from '../../lib/useUnreadCount';
+import { ANNOUNCEMENTS_EVENT, publishUnreadCount } from '../../lib/useUnreadCount';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { AnnouncementBody } from '../ui/RichText';
@@ -26,28 +26,33 @@ export function AnnouncementPopup() {
         }
         let cancelled = false;
 
+        // Единственный опрос объявлений: и точка «непрочитано», и всплывающее окно обновляются отсюда,
+        // в одном и том же месте, поэтому появляются одновременно
         const check = async () => {
-            if (document.hidden || !readNotifyPrefs().news) {
+            if (document.hidden) {
                 return;
             }
             try {
                 const count = await getUnreadCount();
                 // Дешёвая проверка: список загружается, только если число непрочитанных изменилось
-                if (count === lastCount.current) {
+                if (cancelled || count === lastCount.current) {
                     return;
                 }
+                const grew = count > Math.max(lastCount.current, 0);
                 lastCount.current = count;
+                let fresh: Announcement[] = [];
+                // Окно показывается, только если уведомления о новостях включены
+                if (grew && readNotifyPrefs().news) {
+                    const page = await listAnnouncements({ limit: 50, offset: 0 });
+                    if (cancelled) return;
+                    const seen = readSeenIds();
+                    fresh = page.items.filter((a) => !a.isRead && !seen.includes(a.id));
+                    if (fresh.length > 0) writeSeenIds([...seen, ...fresh.map((a) => a.id)]);
+                }
+                // Точка и окно — в одном обновлении React
+                publishUnreadCount(count);
+                if (fresh.length > 0) setQueue((prev) => [...prev, ...fresh]);
                 window.dispatchEvent(new Event(ANNOUNCEMENTS_EVENT));
-                if (count === 0) {
-                    return;
-                }
-                const page = await listAnnouncements({ limit: 50, offset: 0 });
-                const seen = readSeenIds();
-                const fresh = page.items.filter((a) => !a.isRead && !seen.includes(a.id));
-                if (!cancelled && fresh.length > 0) {
-                    writeSeenIds([...seen, ...fresh.map((a) => a.id)]);
-                    setQueue((prev) => [...prev, ...fresh]);
-                }
             } catch {
                 // Сеть недоступна: повторим при следующем опросе
             }
