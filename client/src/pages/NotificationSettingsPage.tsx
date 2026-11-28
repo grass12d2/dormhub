@@ -61,14 +61,14 @@ export default function NotificationSettingsPage() {
             />
             <Toggle
               label="Сообщения в чате"
-              hint="Новые сообщения комнаты, этажа и личные"
+              hint="Новые сообщения этажа, блока и личные"
               checked={prefs.chat}
               onChange={(chat) => setPrefs((p) => ({ ...p, chat }))}
             />
           </div>
         </Card>
         <Warning title="Настройки хранятся в браузере">
-          Они действуют только на этом устройстве. Push-уведомления и чат появятся позже.
+          Они действуют только на этом устройстве. Push-уведомления появятся позже.
         </Warning>
       </div>
     </>
