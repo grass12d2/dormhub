@@ -4,6 +4,15 @@ import sanitizeHtml from 'sanitize-html';
 
 export const MAX_HTML_LENGTH = 20_000;
 
+const RGB_COLOR = /rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)/gi;
+
+/** rgb(r, g, b) → #rrggbb; значения вне 0–255 не меняются (и затем отбрасываются фильтром стилей) */
+function rgbToHex(match: string, ...parts: string[]): string {
+  const channels = parts.slice(0, 3).map(Number);
+  if (channels.some((n) => n > 255)) return match;
+  return `#${channels.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     'p', 'br', 'strong', 'em', 'u', 'sub', 'sup', 'ul', 'ol', 'li',
@@ -33,6 +42,11 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemes: ['http', 'https', 'mailto'],
   transformTags: {
     a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }),
+    // Редактор (через DOM браузера) записывает цвет как rgb(r, g, b): приводим к #rrggbb до проверки стилей
+    span: (tagName, attribs) => {
+      if (attribs.style) attribs.style = attribs.style.replace(RGB_COLOR, rgbToHex);
+      return { tagName, attribs };
+    },
   },
   // Содержимое этих тегов удаляется целиком, а не превращается в текст
   nonTextTags: ['script', 'style', 'textarea', 'option', 'noscript', 'iframe'],

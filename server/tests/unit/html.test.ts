@@ -46,6 +46,12 @@ describe('sanitizeAnnouncementHtml', () => {
   it('цвет только #rrggbb, отступы только целыми rem', () => {
     expect(sanitizeAnnouncementHtml('<p><span style="color: #2563eb">а</span></p>')).toContain('#2563eb');
     expect(sanitizeAnnouncementHtml('<span style="color: red">а</span>')).not.toContain('color');
+    // Так цвет записывает редактор TipTap: rgb() приводится к #rrggbb
+    expect(sanitizeAnnouncementHtml('<p><span style="color: rgb(220, 38, 38);">а</span></p>')).toBe(
+      '<p><span style="color:#dc2626">а</span></p>'
+    );
+    expect(sanitizeAnnouncementHtml('<span style="color: rgb(300, 0, 0)">а</span>')).not.toContain('color');
+    expect(sanitizeAnnouncementHtml('<span style="color: rgba(1, 2, 3, 0.5)">а</span>')).not.toContain('color');
     expect(sanitizeAnnouncementHtml('<p style="text-indent: 4rem">а</p>')).toContain('text-indent');
     expect(sanitizeAnnouncementHtml('<p style="text-indent: 99px">а</p>')).toBe('<p>а</p>');
     expect(sanitizeAnnouncementHtml('<p style="padding-right: 2rem">а</p>')).toContain('padding-right');
