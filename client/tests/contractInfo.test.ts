@@ -51,6 +51,29 @@ describe('сведения о договоре', () => {
     );
     expect(totals).toEqual({ count: 2, amount: 10000.3, paid: 6000.1, remaining: 4000.2, overdue: 1 });
   });
+
+  it('ставка 900: два неоплаченных счёта, затем частичная оплата; счета другого договора не смешиваются', () => {
+    const months = contractMonths('2026-09-01', '2027-07-01');
+    expect(months).toBe(10);
+    expect(900 * months).toBe(9000);
+
+    const other = [
+      invoice({ contractId: 'c700', invoiceNumber: 3, amount: 700, paidAmount: 700, remainingAmount: 0, status: 'paid' }),
+      invoice({ contractId: 'c700', invoiceNumber: 15, amount: 700, remainingAmount: 700 }),
+    ];
+    const unpaid = [
+      invoice({ invoiceNumber: 5, amount: 900, remainingAmount: 900 }),
+      invoice({ invoiceNumber: 17, amount: 900, remainingAmount: 900 }),
+    ];
+    expect(invoiceTotals([...unpaid, ...other], 'c1')).toEqual({ count: 2, amount: 1800, paid: 0, remaining: 1800, overdue: 0 });
+    expect(invoiceTotals([...unpaid, ...other], 'c700')).toEqual({ count: 2, amount: 1400, paid: 700, remaining: 700, overdue: 0 });
+
+    const partial = [
+      invoice({ invoiceNumber: 5, amount: 900, paidAmount: 300, remainingAmount: 600, status: 'partially_paid' }),
+      unpaid[1],
+    ];
+    expect(invoiceTotals(partial, 'c1')).toEqual({ count: 2, amount: 1800, paid: 300, remaining: 1500, overdue: 0 });
+  });
 });
 
 describe('платёжный QR', () => {
